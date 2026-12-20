@@ -626,7 +626,7 @@ var G={TW:"Tor",ABW:"Abwehr",MIT:"Mittelfeld",STU:"Sturm"};
 var SL=["STU","STU","STU","MIT","MIT","MIT","ABW","ABW","ABW","ABW","TW"];
 var PACKS=[{n:"Legenden-Pack",c:500,t:"Ratings 75–99"}];
 var OPP=[{n:"Dorfverein SV",r:72,w:100},{n:"Stadtliga-Auswahl",r:75,w:160},{n:"Regionalliga-Meister",r:78,w:260},{n:"Zweitliga-Aufsteiger",r:80,w:420},{n:"Erstliga-Mittelfeld",r:82,w:700},{n:"Europapokal-Anwärter",r:84,w:1100},{n:"Spitzenteam",r:86,w:1800},{n:"Landesmeister",r:88,w:3000},{n:"Champions-League-Sieger",r:90,w:5000},{n:"Weltauswahl",r:93,w:9000}];
-var S={coins:1000,cards:[],squad:[],id:1,st:{w:0,d:0,l:0}};
+var S={coins:300,cards:[],squad:[],id:1,st:{w:0,d:0,l:0}};
 try{var sv=JSON.parse(localStorage.getItem("packlegends"));if(sv&&sv.cards)S=sv}catch(e){}
 S.packsOpened=Math.max(0,Number(S.packsOpened)||0);
 S.incomeLevel=Math.max(0,Number(S.incomeLevel)||0);
@@ -951,8 +951,13 @@ function draftH(){
   return h+(res||"");
 }
 function ensureStarter(){
-  if(S.starter)return;S.starter=1;
-  for(var i=0;i<11;i++){var c=S.squad[i]&&byId(S.squad[i]);if(c)continue;var p=nearG(75+Math.floor(Math.random()*3),SL[i]);if(!p)continue;var k={id:S.id++,name:p.n,r:p.r,g:p.g,type:null,cc:p.cc,cl:p.cl};S.cards.push(k);S.squad[i]=k.id}
+  // Neue Spielstände beginnen mit 300 Münzen und ohne kostenlose Starterspieler.
+  // Bereits vorhandene Spielstände bleiben unverändert.
+  if(S.starter)return;
+  S.starter=1;
+  S.cards=S.cards||[];
+  S.squad=S.squad||[];
+  while(S.squad.length<11)S.squad.push(null);
   save();
 }
 var lastK=-1,tk=0;
